@@ -12,8 +12,8 @@ const HOST: &str = "speed.cloudflare.com";
 const STREAMS: u64 = 4;
 const MOST: u64 = 1_000_000_000;
 const PIECE: u64 = 25_000_000;
-/// What one download asks for. Where the service refuses a large one (it did for all of our Hetzner machines), a smaller one may pass.
-const PIECES: [u64; 3] = [PIECE, 5_000_000, 1_000_000];
+/// What one download asks for. The service at times answers 429 to a large one and still serves a smaller one.
+const PIECES: [u64; 4] = [PIECE, 10_000_000, 5_000_000, 1_000_000];
 /// The first part of the time, in which a connection still speeds up, is left out.
 const WARM: f64 = 0.25;
 
