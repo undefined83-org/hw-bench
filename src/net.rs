@@ -90,7 +90,7 @@ fn connect() -> Result<TcpStream> {
 fn download(moved: &AtomicU64, end: Instant, place: &Mutex<Option<String>>, piece: u64) -> Result<()> {
     let mut reader = BufReader::with_capacity(256 * 1024, connect()?);
     let mut part = vec![0u8; 256 * 1024];
-    let ask = format!("GET /__down?bytes={piece} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\n\r\n", env!("CARGO_PKG_VERSION"));
+    let ask = format!("GET /__down?bytes={piece} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: hw-bench/{}\r\n\r\n", env!("CARGO_PKG_VERSION"));
     reader.get_mut().write_all(ask.repeat(AHEAD - 1).as_bytes())?;
     while Instant::now() < end && moved.load(Relaxed) < MOST {
         reader.get_mut().write_all(ask.as_bytes())?;
@@ -122,7 +122,7 @@ fn upload(moved: &AtomicU64, end: Instant) -> Result<()> {
         let type_ = "application/octet-stream";
         write!(
             reader.get_mut(),
-            "POST /__up HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\nContent-Type: {type_}\r\nContent-Length: {PIECE}\r\n\r\n",
+            "POST /__up HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: hw-bench/{}\r\nContent-Type: {type_}\r\nContent-Length: {PIECE}\r\n\r\n",
             env!("CARGO_PKG_VERSION")
         )?;
         let mut left = PIECE;

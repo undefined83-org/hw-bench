@@ -1,4 +1,4 @@
-//! vpsmeter: how fast is this server, and does it stay that fast?
+//! hw-bench: how fast is this server, and does it stay that fast?
 
 mod cpu;
 mod disk;
@@ -15,10 +15,10 @@ use std::process::ExitCode;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const HELP: &str = "\
-vpsmeter: how fast is this server, and does it stay that fast?
+hw-bench: how fast is this server, and does it stay that fast?
 
-  vpsmeter                 test processor, memory, disk and network, in about a minute
-  vpsmeter soak [MINUTES]  keep all cores busy and watch for slowdowns (60 minutes unless you say otherwise)
+  hw-bench                 test processor, memory, disk and network, in about a minute
+  hw-bench soak [MINUTES]  keep all cores busy and watch for slowdowns (60 minutes unless you say otherwise)
 
   --no-net                 leave out the network test, which moves up to 1 GB each way
   --no-disk                leave out the disk test, which writes a 1 GB file and removes it
@@ -51,8 +51,8 @@ fn options(args: impl IntoIterator<Item = String>) -> Result<Options, String> {
             "--dir" => o.dir = args.next().ok_or("--dir needs a folder")?.into(),
             "--json" => o.json = true,
             "--help" | "-h" => return Err(HELP.into()),
-            "--version" | "-V" => return Err(format!("vpsmeter {}", env!("CARGO_PKG_VERSION"))),
-            _ => return Err(format!("vpsmeter does not know \"{a}\". See vpsmeter --help.")),
+            "--version" | "-V" => return Err(format!("hw-bench {}", env!("CARGO_PKG_VERSION"))),
+            _ => return Err(format!("hw-bench does not know \"{a}\". See hw-bench --help.")),
         }
     }
     Ok(o)

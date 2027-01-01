@@ -46,7 +46,7 @@ impl TestFile {
     /// Writes a new file of `size` bytes in `dir`, or as much of it as the disk takes in `time`, at least 64 MiB.
     /// Random data, so a disk that compresses gains nothing.
     pub fn create(dir: &Path, size: u64, time: Duration) -> Result<Self> {
-        let path = dir.join(format!(".vpsmeter-{}", std::process::id()));
+        let path = dir.join(format!(".hw-bench-{}", std::process::id()));
         let mut file = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&path)?;
         let mut made = TestFile { path, size: 0, direct: false };
         let mut n = Numbers::new(6);
@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn measures_and_leaves_no_file() {
-        let dir = std::env::temp_dir().join(format!("vpsmeter-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("hw-bench-test-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let file = TestFile::create(&dir, 4 << 20, Duration::from_secs(5)).unwrap();
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1);

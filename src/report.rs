@@ -32,7 +32,7 @@ impl Report {
     /// Every figure we have, under the name it carries in the JSON and in the link. Unknown figures are left out.
     fn values(&self) -> Vec<(&'static str, Value)> {
         let mut v = vec![
-            ("tool", Value::Text("vpsmeter".into())),
+            ("tool", Value::Text("hw-bench".into())),
             ("version", Value::Text(env!("CARGO_PKG_VERSION").into())),
             ("score_version", Value::Number(f64::from(SCORE_VERSION), 0)),
             ("day", Value::Text(self.day.clone())),
@@ -224,7 +224,7 @@ mod tests {
     #[test]
     fn the_link_holds_every_figure_and_no_gap() {
         let link = report().link();
-        assert!(link.starts_with("https://cloud-pricing.undefined83.com/rate-my-vps#tool=vpsmeter&version="), "{link}");
+        assert!(link.starts_with("https://cloud-pricing.undefined83.com/rate-my-vps#tool=hw-bench&version="), "{link}");
         assert!(link.contains("&single=1234&multi=2401&steal_pct=0.2&iops4k=51234&"), "{link}");
         assert!(link.contains("&cpu=AMD%20%22EPYC%22%20%26%20co&vendor=Hetzner&net_place=FRA"), "{link}");
         assert!(!link.contains("up=") && !link.contains("copy"), "{link}");

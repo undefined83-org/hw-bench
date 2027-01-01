@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "vpsmeter"
-version = "0.1.2"
+name = "hw-bench"
+version = "0.1.3"

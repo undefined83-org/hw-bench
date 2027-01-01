@@ -1,12 +1,12 @@
 [package]
-name = "vpsmeter"
-version = "0.1.2"
+name = "hw-bench"
+version = "0.1.3"
 edition = "2021"
 rust-version = "1.85"
 license = "MIT"
 description = "A one-minute benchmark for virtual servers, and a long mode that finds the ones that slow down"
 homepage = "https://cloud-pricing.undefined83.com/rate-my-vps"
-repository = "https://github.com/undefined83-org/vpsmeter"
+repository = "https://github.com/undefined83-org/hw-bench"
 keywords = ["benchmark", "vps", "cloud", "cpu", "disk"]
 categories = ["command-line-utilities"]
 

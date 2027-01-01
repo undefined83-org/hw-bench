@@ -24,13 +24,13 @@ jobs:
           mkdir dist
           for t in x86_64 aarch64; do
             cargo build --locked --release --target "$t-unknown-linux-musl"
-            cp "target/$t-unknown-linux-musl/release/vpsmeter" "dist/vpsmeter-$t"
+            cp "target/$t-unknown-linux-musl/release/hw-bench" "dist/hw-bench-$t"
           done
-          cd dist && sha256sum vpsmeter-* > SHA256SUMS && cat SHA256SUMS
+          cd dist && sha256sum hw-bench-* > SHA256SUMS && cat SHA256SUMS
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/vpsmeter-*
-      - run: gh release create "$GITHUB_REF_NAME" dist/* install.sh --title "vpsmeter $GITHUB_REF_NAME" --notes-file RELEASE.md
+          subject-path: dist/hw-bench-*
+      - run: gh release create "$GITHUB_REF_NAME" dist/* install.sh --title "hw-bench $GITHUB_REF_NAME" --notes-file RELEASE.md
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

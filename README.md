@@ -1,8 +1,8 @@
-# vpsmeter
+# hw-bench
 
 How fast is this server, and does it stay that fast?
 
-`vpsmeter` is one small program for Linux servers. It tests the processor, memory, disk and network in about a
+`hw-bench` is one small program for Linux servers. It tests the processor, memory, disk and network in about a
 minute. Its long mode keeps the server busy for as long as you like and tells you if it slows down, which a
 short benchmark can't see.
 
@@ -14,26 +14,26 @@ short benchmark can't see.
 ## Get it
 
 ```sh
-curl -fsSL https://github.com/undefined83-org/vpsmeter/releases/latest/download/install.sh | sh
-./vpsmeter
+curl -fsSL https://github.com/undefined83-org/hw-bench/releases/latest/download/install.sh | sh
+./hw-bench
 ```
 
-This saves one file, `vpsmeter`, in the current folder after checking its SHA-256. It needs no root and installs
+This saves one file, `hw-bench`, in the current folder after checking its SHA-256. It needs no root and installs
 nothing; delete the file when you are done. You can also take the file for your processor from the
-[releases](https://github.com/undefined83-org/vpsmeter/releases). GitHub builds them from this repository, and you can
+[releases](https://github.com/undefined83-org/hw-bench/releases). GitHub builds them from this repository, and you can
 check that:
 
 ```sh
-gh attestation verify vpsmeter --repo undefined83-org/vpsmeter
+gh attestation verify hw-bench --repo undefined83-org/hw-bench
 ```
 
 ## Use
 
 ```sh
-./vpsmeter                 # everything, in about a minute
-./vpsmeter soak            # all cores busy for an hour
-./vpsmeter soak 1440       # the same for a day
-./vpsmeter --json          # for scripts
+./hw-bench                 # everything, in about a minute
+./hw-bench soak            # all cores busy for an hour
+./hw-bench soak 1440       # the same for a day
+./hw-bench --json          # for scripts
 ```
 
 | Option | What it does |
