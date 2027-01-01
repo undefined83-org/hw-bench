@@ -1,0 +1,21 @@
+[package]
+name = "vpsmeter"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "A one-minute benchmark for virtual servers, and a long mode that finds the ones that slow down"
+homepage = "https://cloud-pricing.undefined83.com/rate-my-vps"
+repository = "https://github.com/undefined83-org/vpsmeter"
+keywords = ["benchmark", "vps", "cloud", "cpu", "disk"]
+categories = ["command-line-utilities"]
+
+# No dependencies: what runs on your server is what you can read here.
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
