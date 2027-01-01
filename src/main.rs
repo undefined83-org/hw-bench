@@ -128,7 +128,9 @@ fn measure(o: &Options) -> report::Report {
         }
         if o.net {
             say("Network (12 s)");
-            r.net = Some(net::measure(Duration::from_secs(6)));
+            let net = net::measure(Duration::from_secs(6));
+            net.trouble.iter().for_each(|t| eprintln!("  {t}"));
+            r.net = Some(net);
         }
     }
     say("");

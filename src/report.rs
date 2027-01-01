@@ -209,7 +209,7 @@ mod tests {
             latency: None,
             soak: None,
             disk: Some(Disk { iops4k: 51234.0, mbps1m: 1999.5, sync_ms: 0.123, sync_ms_p99: 1.0, direct: true }),
-            net: Some(Net { down: Some(940.0), up: None, place: Some("FRA".into()) }),
+            net: Some(Net { down: Some(940.0), up: None, place: Some("FRA".into()), trouble: Vec::new() }),
         }
     }
 

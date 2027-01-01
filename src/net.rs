@@ -12,6 +12,8 @@ const HOST: &str = "speed.cloudflare.com";
 const STREAMS: u64 = 4;
 const MOST: u64 = 1_000_000_000;
 const PIECE: u64 = 25_000_000;
+/// What one download asks for. Where the service refuses a large one (it did for all of our Hetzner machines), a smaller one may pass.
+const PIECES: [u64; 3] = [PIECE, 5_000_000, 1_000_000];
 /// The first part of the time, in which a connection still speeds up, is left out.
 const WARM: f64 = 0.25;
 
@@ -20,13 +22,25 @@ pub struct Net {
     pub up: Option<f64>,
     /// The airport code of the city the test ran to, such as FRA.
     pub place: Option<String>,
+    /// Why a direction has no figure.
+    pub trouble: Vec<String>,
 }
 
 pub fn measure(time: Duration) -> Net {
     let place = Mutex::new(None);
-    let down = run(time, |count, end| download(count, end, &place)).ok();
-    let up = run(time, upload).ok();
-    Net { down, up, place: place.into_inner().unwrap_or(None) }
+    let mut trouble = Vec::new();
+    let mut down = None;
+    for piece in PIECES {
+        match run(time, |count, end| download(count, end, &place, piece)) {
+            Ok(speed) => {
+                down = Some(speed);
+                break;
+            }
+            Err(e) => trouble.push(format!("Download in pieces of {} KB: {e}", piece / 1000)),
+        }
+    }
+    let up = run(time, upload).map_err(|e| trouble.push(format!("Upload: {e}"))).ok();
+    Net { down, up, place: place.into_inner().unwrap_or(None), trouble }
 }
 
 /// Mbit a second over all streams together.
@@ -69,13 +83,13 @@ fn connect() -> Result<TcpStream> {
     Err(last)
 }
 
-fn download(moved: &AtomicU64, end: Instant, place: &Mutex<Option<String>>) -> Result<()> {
+fn download(moved: &AtomicU64, end: Instant, place: &Mutex<Option<String>>, piece: u64) -> Result<()> {
     let mut reader = BufReader::with_capacity(256 * 1024, connect()?);
     let mut part = vec![0u8; 256 * 1024];
     while Instant::now() < end && moved.load(Relaxed) < MOST {
         write!(
             reader.get_mut(),
-            "GET /__down?bytes={PIECE} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\n\r\n",
+            "GET /__down?bytes={piece} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\n\r\n",
             env!("CARGO_PKG_VERSION")
         )?;
         let head = answer(&mut reader)?;
@@ -133,15 +147,15 @@ struct Head {
 fn answer(reader: &mut impl BufRead) -> Result<Head> {
     let mut head = Head { length: None, place: None };
     let mut line = String::new();
-    let mut ok = false;
+    let mut status = String::new();
     for i in 0..100 {
         line.clear();
         reader.by_ref().take(8192).read_line(&mut line)?;
         let text = line.trim_end();
         if i == 0 {
-            ok = text.split(' ').nth(1) == Some("200");
+            status = text.split(' ').nth(1).unwrap_or_default().into();
         } else if text.is_empty() {
-            return if ok { Ok(head) } else { Err(ErrorKind::ConnectionRefused.into()) };
+            return if status == "200" { Ok(head) } else { Err(Error::other(format!("{HOST} answered {status}"))) };
         } else if let Some((name, value)) = text.split_once(':') {
             let value = value.trim();
             if name.eq_ignore_ascii_case("content-length") {
@@ -164,7 +178,8 @@ mod tests {
         let mut ok = &b"HTTP/1.1 200 OK\r\nContent-Length: 25\r\nCF-RAY: 9b71-FRA\r\n\r\nbody"[..];
         let head = answer(&mut ok).unwrap();
         assert_eq!((head.length, head.place.as_deref(), ok), (Some(25), Some("FRA"), &b"body"[..]));
-        assert!(answer(&mut &b"HTTP/1.1 429 Too Many Requests\r\n\r\n"[..]).is_err());
+        let refused = answer(&mut &b"HTTP/1.1 429 Too Many Requests\r\n\r\n"[..]).err().unwrap();
+        assert_eq!(refused.to_string(), "speed.cloudflare.com answered 429");
         assert!(answer(&mut &b"nonsense"[..]).is_err());
     }
 
