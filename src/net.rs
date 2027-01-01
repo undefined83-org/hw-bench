@@ -14,6 +14,8 @@ const MOST: u64 = 1_000_000_000;
 const PIECE: u64 = 25_000_000;
 /// What one download asks for. The service at times answers 429 to a large one and still serves a smaller one.
 const PIECES: [u64; 4] = [PIECE, 10_000_000, 5_000_000, 1_000_000];
+/// Downloads asked for ahead on each connection, so that none waits for the next answer and small pieces are as fast as large ones.
+const AHEAD: usize = 3;
 /// The first part of the time, in which a connection still speeds up, is left out.
 const WARM: f64 = 0.25;
 
@@ -62,6 +64,8 @@ fn run(time: Duration, stream: impl Fn(&AtomicU64, Instant) -> Result<()> + Sync
         let (bytes, seconds) = (last.0 - from.0, (last.1 - from.1).as_secs_f64());
         match (failed, bytes) {
             (Some(e), 0) => Err(e),
+            // A connection was refused: the others alone would read too low.
+            (Some(e), _) if e.kind() == ErrorKind::Other => Err(e),
             (_, 0) => Err(Error::from(ErrorKind::UnexpectedEof)),
             _ => Ok(bytes as f64 * 8.0 / 1e6 / seconds),
         }
@@ -86,12 +90,10 @@ fn connect() -> Result<TcpStream> {
 fn download(moved: &AtomicU64, end: Instant, place: &Mutex<Option<String>>, piece: u64) -> Result<()> {
     let mut reader = BufReader::with_capacity(256 * 1024, connect()?);
     let mut part = vec![0u8; 256 * 1024];
+    let ask = format!("GET /__down?bytes={piece} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\n\r\n", env!("CARGO_PKG_VERSION"));
+    reader.get_mut().write_all(ask.repeat(AHEAD - 1).as_bytes())?;
     while Instant::now() < end && moved.load(Relaxed) < MOST {
-        write!(
-            reader.get_mut(),
-            "GET /__down?bytes={piece} HTTP/1.1\r\nHost: {HOST}\r\nUser-Agent: vpsmeter/{}\r\n\r\n",
-            env!("CARGO_PKG_VERSION")
-        )?;
+        reader.get_mut().write_all(ask.as_bytes())?;
         let head = answer(&mut reader)?;
         if let (Some(p), Ok(mut at)) = (head.place, place.lock()) {
             at.get_or_insert(p);
@@ -195,5 +197,17 @@ mod tests {
         .unwrap();
         assert!(mbits > 1.0 && mbits < 33.0, "{mbits}");
         assert!(run(Duration::from_millis(100), |_, _| Err(ErrorKind::NotFound.into())).is_err());
+        let first = AtomicU64::new(0);
+        let one_refused = run(Duration::from_millis(300), |moved, end| {
+            if first.fetch_add(1, Relaxed) == 0 {
+                return Err(Error::other("answered 429"));
+            }
+            while Instant::now() < end {
+                thread::sleep(Duration::from_millis(1));
+                moved.fetch_add(1000, Relaxed);
+            }
+            Ok(())
+        });
+        assert!(one_refused.is_err());
     }
 }
